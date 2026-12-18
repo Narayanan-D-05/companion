@@ -1,0 +1,13 @@
+# Render's free plan sleeps after 15 minutes without a request. This asks for one.
+name: Keep awake
+on:
+  schedule:
+    - cron: '3-59/10 * * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: curl --fail --silent --show-error --max-time 90 --retry 3 --retry-delay 20 --retry-all-errors https://companion-ckb.onrender.com/api/stats

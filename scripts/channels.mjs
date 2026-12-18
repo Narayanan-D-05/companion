@@ -57,3 +57,5 @@ for (const peer of ['student', 'payee']) {
   }
 }
 console.log(JSON.stringify(await f.info(), null, 1))
+// The CKB client keeps a connection open, which would keep this process alive.
+process.exit(0)

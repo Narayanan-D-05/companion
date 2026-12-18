@@ -14,7 +14,7 @@ COPY web web
 COPY server server
 COPY scripts scripts
 RUN npm run build
-ENV PORT=8080 FIBER_HOME=/data/fiber FIBER_BIN=/opt/fiber DATA_FILE=/data/companion.json
+ENV PORT=8080 CHANNEL_CKB=1000 FIBER_HOME=/data/fiber FIBER_BIN=/opt/fiber DATA_FILE=/data/companion.json
 EXPOSE 8080
 ENTRYPOINT ["tini", "--"]
 CMD ["node", "scripts/cloud.mjs"]

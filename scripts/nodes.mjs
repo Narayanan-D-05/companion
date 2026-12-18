@@ -1,10 +1,9 @@
 // Creates (once) and runs the three local Fiber testnet nodes.
 // Keys live in .fiber/ which is git-ignored. Testnet only.
 import { spawn } from 'node:child_process'
-import { randomBytes } from 'node:crypto'
+import { createHash, randomBytes } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
-import { ccc } from '@ckb-ccc/core'
 
 const ROOT = path.resolve(process.env.FIBER_HOME || '.fiber')
 const BIN_DIR = path.resolve(process.env.FIBER_BIN || path.join(ROOT, 'bin'))
@@ -15,7 +14,20 @@ const NODES = [
   { name: 'payee', p2p: 18448, rpc: 18447 },
 ]
 const base = fs.readFileSync(path.join(BIN_DIR, 'config/testnet/config.yml'), 'utf8')
-const client = new ccc.ClientPublicTestnet()
+// The CKB library is large, so it is loaded only when a wallet has to be created.
+// That keeps this long-running process small enough for a 512 MB server.
+let lib
+const ckbLib = async () => {
+  if (!lib) {
+    const { ccc } = await import('@ckb-ccc/core')
+    lib = { ccc, client: new ccc.ClientPublicTestnet() }
+  }
+  return lib
+}
+// With WALLET_SEED set, a server that lost its disk gets the same wallets again.
+const seed = process.env.WALLET_SEED
+if (seed && seed.length < 24) throw new Error('WALLET_SEED must be at least 24 characters')
+const newKey = name => seed ? createHash('sha256').update(`${seed}:${name}`).digest('hex') : randomBytes(32).toString('hex')
 fs.mkdirSync(ROOT, { recursive: true })
 const pwFile = path.join(ROOT, 'password')
 if (!fs.existsSync(pwFile)) fs.writeFileSync(pwFile, randomBytes(24).toString('hex'))
@@ -27,7 +39,8 @@ for (const n of NODES) {
   const dir = path.join(ROOT, n.name)
   fs.mkdirSync(path.join(dir, 'ckb'), { recursive: true })
   if (!addresses[n.name]) {
-    const key = randomBytes(32).toString('hex')
+    const key = newKey(n.name)
+    const { ccc, client } = await ckbLib()
     fs.writeFileSync(path.join(dir, 'ckb/key'), key)
     // Kept so channels.mjs can share faucet funds between the nodes.
     fs.writeFileSync(path.join(dir, 'testnet-key'), key)
@@ -40,9 +53,13 @@ for (const n of NODES) {
     .replace('announce_listening_addr: true', 'announce_listening_addr: false'))
 }
 fs.writeFileSync(addrFile, JSON.stringify(addresses, null, 2))
-const lockArgs = {}
-for (const [k, a] of Object.entries(addresses)) lockArgs[k] = (await ccc.Address.fromString(a, client)).script.args
-fs.writeFileSync(path.join(ROOT, 'lock-args.json'), JSON.stringify(lockArgs, null, 2))
+const lockFile = path.join(ROOT, 'lock-args.json')
+if (!fs.existsSync(lockFile)) {
+  const { ccc, client } = await ckbLib()
+  const lockArgs = {}
+  for (const [k, a] of Object.entries(addresses)) lockArgs[k] = (await ccc.Address.fromString(a, client)).script.args
+  fs.writeFileSync(lockFile, JSON.stringify(lockArgs, null, 2))
+}
 console.log('Testnet addresses:\n', addresses)
 if (process.argv.includes('--init')) process.exit(0)
 
