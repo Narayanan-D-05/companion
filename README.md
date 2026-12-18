@@ -52,7 +52,7 @@ Never expose the Fiber RPC ports. Only the Companion server should reach them. T
 ## Tests
 
 ```
-npm test              # 16 tests of the money rules
+npm test              # 17 tests of the money rules
 npm run fiber:check   # allowance, hold, stop, allow and direct payment on real channels
 node test/e2e.mjs     # all six journeys in Chrome on the real nodes, with accessibility scans
 ```

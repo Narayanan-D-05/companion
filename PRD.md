@@ -4,13 +4,13 @@
 
 | | |
 |---|---|
-| Product | Companion (called *Thunai* in the code, Tamil for "companion") |
+| Product | Companion |
 | For | Indian parents with a child studying abroad |
 | Platform | Mobile web app, installable to the home screen. One app, two roles |
-| Network | Monad testnet (chain 10143). No real money |
+| Network | Nervos CKB testnet, with payments on Fiber Network (fnn v0.10.1). No real money |
 | Status | Working testnet product with known gaps, listed in [section 9](#9-current-state) |
 | UI spec | [UI_PRD.md](UI_PRD.md) covers every screen, state and component |
-| Updated | 17 December 2026 |
+| Updated | 18 December 2026 |
 
 ## 1. Summary
 
@@ -88,17 +88,17 @@ This shows the problem is real. It doesn't show that families will use Companion
 | S2 | The student invites a parent through WhatsApp or a copied link | P0 | ✅ |
 | S3 | The parent opens the link, enters a name and accepts with Face ID | P0 | ✅ |
 | S4 | The family is created only when both people have a passkey | P0 | ✅ |
-| S5 | The invite uses the student's real name | P0 | ❌ The WhatsApp message always says "Arjun" |
-| S6 | Either person can sign back in on a new phone with their passkey and land on their own home screen | P0 | 🟡 A returning parent is sent to the student's home |
+| S5 | The invite uses the student's real name | P0 | ✅ |
+| S6 | Either person can sign back in on a new phone with their passkey and land on their own home screen | P0 | ✅ |
 
 ### 6.2 Family rules
 
 | ID | Requirement | Priority | Status |
 |---|---|---|---|
 | R1 | The parent sets a weekly amount and an "ask me above" limit, then approves once with Face ID | P0 | ✅ |
-| R2 | The parent can add and remove trusted people, such as a landlord or university | P0 | 🟡 The server supports adding them; the app has no screen |
-| R3 | The parent can change the rules later. Each change needs Face ID | P0 | ❌ No way back to this screen after setup |
-| R4 | Rules end after one year, with a reminder to renew | P1 | 🟡 They expire, but nothing reminds the parent |
+| R2 | The parent can add and remove trusted people, such as a landlord or university | P0 | ✅ |
+| R3 | The parent can change the rules later. Each change needs Face ID | P0 | ✅ |
+| R4 | Rules end after one year, with a reminder to renew | P1 | ✅ A link on the parent's home in the last 30 days |
 
 Defaults: $150 a week, ask above $1,000, 30-minute hold.
 
@@ -107,8 +107,8 @@ Defaults: $150 a week, ask above $1,000, 30-minute hold.
 | ID | Requirement | Priority | Status |
 |---|---|---|---|
 | A1 | The allowance runs every 7 days under the signed rules. A retry can't pay twice | P0 | ✅ |
-| A2 | The parent can send extra money at any time | P1 | 🟡 Always sends the weekly amount; no amount field |
-| A3 | The student sees each arrival in an activity list | P0 | ❌ The list always says "Nothing yet" |
+| A2 | The parent can send extra money at any time | P1 | ✅ |
+| A3 | The student sees each arrival in an activity list | P0 | ✅ |
 
 ### 6.4 Sending money
 
@@ -116,10 +116,10 @@ Defaults: $150 a week, ask above $1,000, 30-minute hold.
 |---|---|---|---|
 | M1 | The student pays a person by name and phone number or email, never an address | P0 | ✅ |
 | M2 | "What's this for?" is required. "Are you on a call?" is optional | P0 | ✅ |
-| M3 | Before sending, the app says correctly whether the payment will go through or be held | P0 | 🟡 Wrong for a trusted person over the limit, and while the family is paused |
+| M3 | Before sending, the app says correctly whether the payment will go through or be held | P0 | ✅ |
 | M4 | A trusted person within the limit is paid at once | P0 | ✅ |
 
-**The hold rules.** The contract checks these in order and stops at the first match:
+**The hold rules.** The Companion server checks these in order and stops at the first match:
 
 | # | Condition | Result |
 |---|---|---|
@@ -134,31 +134,31 @@ Defaults: $150 a week, ask above $1,000, 30-minute hold.
 
 | ID | Requirement | Priority | Status |
 |---|---|---|---|
-| H1 | Held money leaves the student's balance and stays in the contract. The payee gets nothing | P0 | ✅ |
-| H2 | The parent sees who, how much, why, and the time left | P0 | 🟡 The parent's view has no countdown and no payee name |
+| H1 | Held money leaves the student's balance and stays locked on Fiber as a hold invoice. The payee can't claim it | P0 | ✅ |
+| H2 | The parent sees who, how much, why, and the time left | P0 | ✅ |
 | H3 | **Stop it** returns the money to the student. **Allow** pays the person. Both need a fresh Face ID | P0 | ✅ |
 | H4 | With no answer in time, the money returns to the student automatically | P0 | ✅ |
 | H5 | The student can't release or speed up a hold | P0 | ✅ |
-| H6 | The app names the likely scam in plain words, and the hold works without that | P1 | ✅ Fixed rules write it; AI wording is optional |
-| H7 | Allowing a reported payment needs a second confirmation | P1 | ❌ |
+| H6 | The app names the likely scam in plain words, and the hold works without that | P1 | ✅ Fixed rules write it |
+| H7 | Allowing a reported payment needs a second confirmation | P1 | ✅ |
 
 ### 6.6 Alerts
 
 | ID | Requirement | Priority | Status |
 |---|---|---|---|
 | N1 | The parent gets a push alert when a payment is held or SOS is pressed | P0 | 🟡 Built, but not yet received on a real browser |
-| N2 | A second channel reaches the parent when push fails | P0 | ❌ The app says a WhatsApp message "is always sent". The server only creates a link; nobody sends it |
-| N3 | The student gets an alert when the parent checks on them | P0 | ❌ The alert opens a page that doesn't exist |
+| N2 | A second channel reaches the parent when push fails | P0 | ❌ There is no second channel |
+| N3 | The student gets an alert when the parent checks on them | P0 | ✅ |
 
 ### 6.7 Check on the student
 
 | ID | Requirement | Priority | Status |
 |---|---|---|---|
 | C1 | One tap by the parent asks the student's phone to prove itself | P0 | ✅ |
-| C2 | The student is taken to the check and answers with Face ID | P0 | ❌ The screen exists, but nothing in the app opens it |
+| C2 | The student is taken to the check and answers with Face ID | P0 | ✅ |
 | C3 | The parent sees the result, with "this doesn't prove they are safe" beside it | P0 | ✅ |
 | C4 | While unanswered, the parent is told not to send money to anyone | P0 | ✅ |
-| C5 | "I can't talk freely" pauses all money without revealing this on the student's screen | P0 | 🟡 It pauses, but the button is pink, its caption explains it, and the next screen announces it |
+| C5 | "I can't talk freely" pauses all money without revealing this on the student's screen | P0 | 🟡 The answer screens look the same, but the student's home then says payments are paused |
 
 ### 6.8 Silent SOS
 
@@ -168,7 +168,7 @@ Defaults: $150 a week, ask above $1,000, 30-minute hold.
 | E2 | Both people get a private video call link | P0 | ✅ |
 | E3 | Only the parent can lift the pause | P0 | ✅ |
 | E4 | The student can say what the caller wants, optionally | P1 | ✅ |
-| E5 | The parent's home never says "All good" while the family is paused | P0 | ❌ It does today |
+| E5 | The parent's home never says "All good" while the family is paused | P0 | ✅ |
 
 ### 6.9 Warning other families
 
@@ -189,44 +189,52 @@ Defaults: $150 a week, ask above $1,000, 30-minute hold.
 
 ## 8. System and trust
 
+Three Fiber nodes and two channels on CKB testnet: `student ↔ family ↔ payee`.
+
 | Part | Job | Can it move family money? |
 |---|---|---|
-| App (Expo, web) | All screens for both roles | Only with a family member's signature |
-| Vault contract | Holds the money, applies the rules, checks passkeys | Only as the rules allow |
-| Scam reports contract | Stores reports from families | No |
-| Relayer | Pays network fees and passes on signed requests | It can't spend the available balance |
-| Agent | Runs the allowance, returns expired holds, writes explanations, sends alerts | Only the signed allowance and expired returns |
-| Agora | Swaps money from home into AUSD, a dollar stablecoin | Only during a settlement |
-| Envio indexer | Counts for the network screen | No. Reported offline on 30 November 2026; the relayer's count is the fallback |
+| App (web, React) | All screens for both roles | Only through the server |
+| Companion server | Checks passkeys, applies the rules, keeps balances, holds the preimages, runs the allowance, returns expired holds, sends alerts | Yes. It runs the nodes, and its code enforces the passkey rule |
+| Family node | Pays allowances and extra money to the student | Only when the server asks |
+| Student node | Pays trusted people and holds, and is the final word on what happened to a payment | Only when the server asks |
+| Payee node | Issues hold invoices. It can't claim a held payment without the preimage | No |
 
-**One passkey, three keys:** an account key to sign payments, a notes key to encrypt private family notes, and a duress key that can pause money but never release it.
+| In the app | On Fiber |
+|---|---|
+| Allowance, extra money | The student node issues an invoice and the family node pays it |
+| Payment held | The payee node issues a hold invoice and the student node pays it |
+| Allow | `settle_invoice` with the preimage |
+| Stop it, or no answer | `cancel_invoice`, and the money returns to the student |
+| The server disappears | The lock expires by itself (36 hours measured on the student's channel) |
+
+**Passkeys:** each person has one. Every family decision needs a fresh one, tied to that action. Sending uses a 15-minute session.
 
 **What families still have to trust:**
 
-- The contract's owner can redirect *money from home that hasn't been sent on yet*. The student's balance and held payments aren't affected. This must be fixed before real money is used.
-- The server keeps names, and its free host wipes them on restart. The family and its money stay on the chain.
+- Companion runs all the nodes and keeps each family's balance. This is custodial.
+- The server holds the preimages. It releases one only after a passkey signature from the parent, but our code enforces that rule, not Fiber.
+- One set of nodes serves every family.
+
+These must be addressed before real money is used.
 
 ## 9. Current state
 
-**Verified on testnet** (recorded on 13 October 2026 in the project's status document): the end-to-end run passed 110 checks, with a median confirmation of 0.47 seconds.
+**Verified on CKB testnet** (recorded in [SUBMISSION.md](SUBMISSION.md)):
+
+- All six journeys in Chrome with two people and virtual passkeys: 100 checks passed
+- `npm run fiber:check` on 16 December 2026: hold, stop, allow and direct payment on real channels, each in under 200 ms with the nodes on one computer
 
 **Not yet proven:**
 
-- Any Face ID flow on a physical phone
-- A push alert reaching a real browser
+- Passkeys on a physical phone
+- A push alert reaching a physical phone
 - Use by a real family: every family so far is a test
 
 **Fix first, in this order:**
 
-1. Open the check screen for the student and correct the alert link (C2, N3).
-2. Show the paused state on the parent's home (E5).
-3. Send a real second alert, and until then remove the claim that WhatsApp is always sent (N2).
-4. Make "I can't talk freely" discreet (C5).
-5. Add a rules screen with trusted people (R2, R3).
-6. Send a returning parent to the right home (S6).
-7. Correct the "will this be held?" message (M3).
-8. Use real names throughout (S5).
-9. Show real activity (A3).
+1. Confirm passkeys and push alerts on real phones (N1).
+2. Add a second alert channel (N2).
+3. Keep the quiet signal hidden on the student's home (C5).
 
 ## 10. Quality requirements
 
@@ -234,9 +242,9 @@ Defaults: $150 a week, ask above $1,000, 30-minute hold.
 |---|---|
 | Speed | Payment result shown within 2 seconds, 95% of the time |
 | Alerts | Delivered to the parent within 10 seconds, 95% of the time |
-| Reliability | Holds and returns keep working if the AI, indexer or alerts fail |
+| Reliability | Holds and returns keep working if alerts fail. If the server stops, the Fiber lock expires and the money returns |
 | Security | A fresh Face ID for every family decision. Sending uses a 15-minute session |
-| Privacy | Phone numbers and emails are masked. Notes are encrypted. Public data holds no names |
+| Privacy | Payee contacts are stored as keyed hashes and masked values. The parent's optional phone number is stored in full. Fiber invoices carry no names |
 | Accessibility | WCAG 2.2 AA. See the UI PRD |
 | Devices | Current Chrome on Android and Safari on iPhone. An unsupported phone is told so on the first screen |
 
@@ -275,10 +283,10 @@ Companion would earn a small spread on each cross-border transfer, as remittance
 
 | Phase | Scope | Done when |
 |---|---|---|
-| 1. Repair | The nine fixes in section 9 | Every P0 is ✅ |
-| 2. Real phones | Test on Android and iPhone, with real alerts | All six journeys pass on both |
+| 1. Real phones | Test on Android and iPhone, add a second alert channel | All six journeys pass on both |
+| 2. Less trust | The parent's phone holds the preimage, stablecoin channels, a node per family | The server can't release a held payment alone |
 | 3. Pilot | 10 families on testnet, with interviews | Section 11 is measured |
-| 4. Real money | Licensed partner, security audit, owner control removed, account recovery | Legal and audit approval |
+| 4. Real money | Licensed partner, security audit, account recovery | Legal and audit approval |
 | 5. Grow | Tamil and Hindi, a second parent, native apps | Decided by pilot results |
 
 ## 15. Open questions

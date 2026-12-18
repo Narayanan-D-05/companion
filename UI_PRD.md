@@ -7,9 +7,9 @@ Every screen, state and component needed to design and build the Companion app. 
 | Covers | The mobile web app at `/app` (both roles), alerts and the landing page |
 | Design width | 390 px. Content column up to 420 px, centred on wider screens |
 | Language | English first. Layouts must allow for Tamil, which runs longer |
-| Updated | 17 December 2026 |
+| Updated | 18 December 2026 |
 
-**How to read this:** each screen describes the *target* design. A **Change** line marks where the current app differs. Anything without one matches the app today.
+**How to read this:** each screen describes the *target* design. A **Change** line marks a known difference in the current app.
 
 Example names are Kavya (parent) and Arjun (student). In the app, always use the family's real names. If a name is unknown, use "your parent" or "your child".
 
@@ -69,8 +69,6 @@ Landing page  /
 
 If several are active, use the order above. Each event opens its screen **once**. After that it stays as a banner on home, so nobody is trapped.
 
-> **Change:** a held payment currently reopens every time home loads, so home can't be used during a hold. A waiting check never opens S3.
-
 ## 3. Visual system
 
 ### 3.1 Colour
@@ -98,8 +96,6 @@ If several are active, use the order above. Each event opens its screen **once**
 - Never use `trust` as text or as a thin line on white. Its contrast is 1.4:1.
 - **No red.** Held money is safe, and the colour should say so.
 - Colour never carries meaning alone. Pair it with words or an icon.
-
-> **Change:** `inkFaint` is `#7E8C82` today, which is 3.5:1 and too faint for small text. Input borders use `hairline` at 1.2:1. The green button is also used for actions without Face ID, such as "Share on WhatsApp" and "Video call". Those become primary buttons.
 
 Dark mode is out of scope. The unused dark colours in the code belong to an older purple theme.
 
@@ -140,7 +136,7 @@ Headings use **Bricolage Grotesque**, text uses **Plus Jakarta Sans**, and proof
 | **Pill** | Small rounded label | Icon and words |
 | **Field** | Label, input, hint | Focus, error, disabled. Errors replace the hint |
 | **Family line** | Two initials joined by a line | Still, or pulsing while waiting. The line uses `trustText` |
-| **Signed seal** | "Signed by Kavya" and the time | Only after the contract confirms it |
+| **Signed seal** | "Signed by Kavya" and the time | Only after the server has verified the passkey |
 | **Countdown** | "Kavya has 29:41 to answer" | From the server's deadline, never restarted locally |
 | **Banner** (new) | One line and a link, above the content | Active hold, check or pause; offline |
 | **Error note** | What happened and what to do next | Announced to screen readers |
@@ -160,7 +156,7 @@ Headings use **Bricolage Grotesque**, text uses **Plus Jakarta Sans**, and proof
 ```
 ┌──────────────────────────────┐
 │            [logo]            │
-│     Companion  Thunai        │
+│     Companion              │
 │  Money from home, with       │
 │  family watching             │
 │                              │
@@ -188,8 +184,6 @@ Headings use **Bricolage Grotesque**, text uses **Plus Jakarta Sans**, and proof
 
 **After:** a new student goes to W2. A returning person goes to **their own role's** home.
 
-> **Change:** "I already use Companion" always opens the student home, even for a parent. An empty name shows "Your name ?".
-
 ### W2 Invite a parent
 
 **Purpose:** get the link to a parent.
@@ -206,8 +200,6 @@ WhatsApp message:
 > {Student} wants you as their Companion. You'll be asked before any unusual payment leaves their account. Open this and use Face ID: {link}
 
 **States:** accepted (opens S1 with "{Parent} joined your family") · offline (keep waiting, show the offline banner) · copy failed (show the link as selectable text).
-
-> **Change:** the message always says "Arjun", and the screen always says "Kavya" and "she". It also prints the full link and mentions the blockchain.
 
 ### W3 Accept the invite
 
@@ -228,8 +220,6 @@ The code field appears only when the link has no code.
 | Bad link | "This link isn't valid. Ask {Student} to send a new one." |
 | Already used | "This family is already set up." with a **Sign in** button |
 | Opened inside WhatsApp and unsupported | "Open this page in Chrome or Safari to continue." with **Copy link** |
-
-> **Change:** the same sentence appears twice on this screen. A used link tells the parent to sign in but gives no button.
 
 ### W4 Set family rules
 
@@ -268,8 +258,6 @@ The code field appears only when the link has no code.
 - If the weekly amount is above the limit, allow it. The limit applies to payments out, not the allowance.
 
 **After:** P1, with "Your rules are set."
-
-> **Change:** there's no way to add trusted people, so every payment except a pre-approved one is held. The summary doesn't say that the first allowance is due straight away.
 
 ## 6. Student screens
 
@@ -316,7 +304,7 @@ The code field appears only when the link has no code.
 
 **Alerts card:** show it once after setup, then move the setting to Details.
 
-> **Change:** Activity never shows anything. The balance card carries two lines about AUSD and Agora, which move to Details. "How fast" and "Our network" also move to Details. The help button now says "Someone is asking me for money", which is risky if a scammer can see the screen.
+> **Change:** after "I can't talk freely", home says "Payments are paused", so the pause isn't hidden (PRD C5).
 
 ### S2 Send money
 
@@ -332,7 +320,7 @@ The code field appears only when the link has no code.
 6. Primary button: **Send $200**
 7. **Cancel**
 
-**What will happen card.** It must follow the contract's rules:
+**What will happen card.** It must follow the server's hold rules (PRD section 6.4):
 
 | Situation | Message |
 |---|---|
@@ -356,8 +344,6 @@ The code field appears only when the link has no code.
 Disable the button while sending, so two taps can't make two payments.
 
 **After:** if paid, show a receipt with **Done**. If held, open H1.
-
-> **Change:** the card says "goes straight through" for any trusted person, even over the limit or while paused. A successful payment returns home with no confirmation.
 
 ### S3 Answer a check
 
@@ -386,8 +372,6 @@ Disable the button while sending, so two taps can't make two payments.
 **The parent's phone must show the difference.** A normal answer opens P2's signed result. The quiet option opens P3.
 
 **States:** no check waiting ("Nothing to answer right now.") · failed ("That didn't go through. Try again.", both options stay).
-
-> **Change:** nothing in the app opens this screen, and the alert links to `/check/…`, which doesn't exist. Link to `/student/check?nonce=…` and open it from home. The quiet option is also pink, explained on screen, and followed by "Everything is paused."
 
 ### S4 Silent SOS
 
@@ -426,8 +410,6 @@ Disable the button while sending, so two taps can't make two payments.
 | Already raised | Go straight to the result |
 
 **Never say "Kavya has been told" unless an alert was delivered or the parent has opened the app.**
-
-> **Change:** the screen says the family has been told once the pause succeeds, even if no alert was delivered. **Call Kavya** needs the parent's phone number, which the app doesn't collect yet.
 
 ## 7. Parent screens
 
@@ -477,8 +459,6 @@ Never say "Arjun is fine". The app can't know that.
 
 **Alerts card:** keep it directly under the status card until alerts are on. This is the most important setting a parent has.
 
-> **Change:** the status says "All good" and "Arjun is fine" even during an SOS, with the SOS card near the bottom. "Send money now" sends the weekly amount at once, with no amount field or confirmation.
-
 ### P2 Check result
 
 | State | Screen |
@@ -491,8 +471,6 @@ Never say "Arjun is fine". The app can't know that.
 
 Both cards in the answered state are visible without scrolling on a 390 × 844 screen.
 
-> **Change:** "Any payment from you to someone new will be held" is wrong, because Companion doesn't control the parent's bank. The student's payments are the ones held. A video call button is missing here.
-
 ### P3 Money paused
 
 1. Title: **Arjun asked for help**, or **Arjun paused payments**
@@ -502,8 +480,6 @@ Both cards in the answered state are visible without scrolling on a 390 × 844 s
 5. Passkey button below, separated by space: **Lift the pause**
 
 Lifting opens a confirm sheet: "Have you spoken to Arjun?" with **Not yet** on top and **Yes, lift the pause** (Face ID) below.
-
-> **Change:** the video call is a plain button and lifting the pause is the prominent one. They swap. The video call must also appear when the quiet signal was used, not only after SOS.
 
 ### P4 Family rules (new)
 
@@ -610,8 +586,6 @@ There is no release, cancel or "remind" button. Anything the student can press, 
 | Explanation unavailable | Leave the card out. The buttons still work |
 | Link opened by someone outside the family | "This link is for another family." Show no details |
 
-> **Change:** the parent's view has no countdown and always says "a new person", without the name. The student has no way back to home. "Allow" doesn't say it needs Face ID. Only the first hold is shown.
-
 ## 9. Shared screens
 
 ### B1 Details
@@ -626,9 +600,11 @@ Grouped in this order, with technical sections closed:
    - "It doesn't protect your bank account or cards."
    - "A check proves which phone answered, not that the person is safe."
    - "Warnings from other families never block a payment by themselves."
-6. **How it works:** AUSD, Agora, speed, session time, keys, contract links and sources
+6. **How it works:** Fiber Network on CKB testnet, hold invoices, the test rate, what you have to trust, node status and payment hashes
 7. **Families protected** (opens B2)
 8. **Sign out of this phone:** confirm first. "Your family and money are safe. You'll need your passkey to come back."
+
+> **Change:** private family notes aren't built.
 
 ### B2 Families protected
 
@@ -667,7 +643,7 @@ Shows families, payments held, stopped by a parent, returned unanswered, money p
 |---|---|---|
 | 1 | Navigation | Logo, How it works, Safeguards, Questions, **Open the app** |
 | 2 | Hero | "Money from home, with family watching." Two phone screens. **Open the app** and **See how it works** |
-| 3 | Across the border | Globe from Chennai to Bloomington, with measured times and their date |
+| 3 | Across the border | Globe from Chennai to Bloomington, with times measured on Fiber and their date |
 | 4 | The app in five steps | Set up → allowance → hold → decide → check, each with its real screen |
 | 5 | Safeguards | Seven short explanations |
 | 6 | Questions | Including what Companion can't protect |
@@ -678,7 +654,7 @@ Shows families, payments held, stopped by a parent, returned unanswered, money p
 - Load the globe after the text. Show a still image on slow connections or with reduced motion.
 - The globe is decorative, so hide it from screen readers.
 
-> **Change:** "She never has to configure anything" isn't right, because the parent sets the rules. "No company can, including us" must match the app's corrected wording about unsent money.
+> **Change:** the page has no globe, the five steps have no screen pictures, and there are six safeguards.
 
 ## 12. Writing rules
 
@@ -688,7 +664,7 @@ Shows families, payments held, stopped by a parent, returned unanswered, money p
 | Stop it / Allow | Reject / Approve transaction |
 | The money is back | Refunded, clawed back |
 | Payments are paused | Account frozen |
-| $150 | 150 AUSD (Details only) |
+| $150 | 150 test CKB (Details only) |
 | This person | Payee, recipient, address |
 | Arjun's phone answered | Arjun is safe |
 | Nothing is waiting for you | Arjun is fine |

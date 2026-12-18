@@ -10,7 +10,7 @@ It is built for one moment: a caller posing as a police or immigration officer t
 
 ## 2. Earlier work
 
-We designed this product idea earlier and had a version on another blockchain, Monad testnet. This submission is new code written for Fiber during the hackathon: the payment layer, server, rules engine and app. **[Confirm this is accurate, and add the organisers' answer on eligibility.]**
+We designed this product idea earlier and had a version on another blockchain. This submission is new code written for Fiber during the hackathon: the payment layer, server, rules engine and app. **[Confirm this is accurate, and add the organisers' answer on eligibility.]**
 
 ## 3. Audience and market
 
